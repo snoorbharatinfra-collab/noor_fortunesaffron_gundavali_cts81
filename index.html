@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redevelopment Hutment Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-overlay">
+        <div class="login-card glass-panel bounce-in">
+            <div class="brand">
+                <i data-lucide="building-2" class="brand-icon"></i>
+                <h2>Fortune Admin</h2>
+            </div>
+            <p>Please enter your credentials to manage hutments.</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-id">Admin ID</label>
+                    <input type="text" id="login-id" class="modern-input" placeholder="Enter ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-pass">Password</label>
+                    <input type="password" id="login-pass" class="modern-input" placeholder="••••••••" required>
+                </div>
+                <p id="login-error" class="error-text hidden">Invalid ID or Password</p>
+                <button type="submit" class="primary-btn w-full">Access Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <i data-lucide="building-2" class="brand-icon"></i>
+                <h2>Fortune Redevelopment</h2>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-target="dashboard-view">
+                    <i data-lucide="layout-dashboard"></i>
+                    Dashboard
+                </button>
+                <button class="nav-item" data-target="entry-view">
+                    <i data-lucide="clipboard-edit"></i>
+                    Data Entry
+                </button>
+                <button class="nav-item" data-target="map-view">
+                    <i data-lucide="map"></i>
+                    Map Report
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span> System Online
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar glass-panel">
+                <h1>Hutment Vacation Tracker</h1>
+                <div class="user-profile">
+                    <button id="mobile-menu-btn" class="mobile-only-btn"><i data-lucide="menu"></i></button>
+                    <div class="avatar"><i data-lucide="user"></i></div>
+                    <span>Admin</span>
+                    <button id="logout-btn" class="icon-btn" title="Logout"><i data-lucide="log-out"></i></button>
+                </div>
+            </header>
+
+            <div class="view-container">
+                <!-- Dashboard View -->
+                <section id="dashboard-view" class="view active">
+                    <!-- Overall Progress Section -->
+                    <div class="overall-progress-card glass-panel bounce-in">
+                        <div class="progress-info">
+                            <h2>Overall Project Completion</h2>
+                            <p>Combined status of Charmi & Surjan plots</p>
+                            <div class="progress-stats">
+                                <div class="p-stat">
+                                    <span class="p-label">Cheque</span>
+                                    <span class="p-value" id="p-val-issued">0%</span>
+                                </div>
+                                <div class="p-stat">
+                                    <span class="p-label">Key</span>
+                                    <span class="p-value" id="p-val-received">0%</span>
+                                </div>
+                                <div class="p-stat">
+                                    <span class="p-label">Demolished</span>
+                                    <span class="p-value" id="p-val-demolished">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="progress-circle-wrapper">
+                            <svg viewBox="0 0 100 100" class="progress-circle">
+                                <circle class="bg" cx="50" cy="50" r="45"></circle>
+                                <circle class="fg" id="overall-progress-ring" cx="50" cy="50" r="45"></circle>
+                            </svg>
+                            <div class="progress-text">
+                                <span id="overall-progress-percent">0%</span>
+                                <label>Total Done</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon-wrapper blue"><i data-lucide="home"></i></div>
+                            <div class="stat-details">
+                                <h3>Total Hutments</h3>
+                                <div class="stat-row">
+                                    <p class="stat-value" id="stat-total">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon-wrapper orange"><i data-lucide="receipt"></i></div>
+                            <div class="stat-details">
+                                <h3>Cheques Issued</h3>
+                                <div class="stat-row">
+                                    <p class="stat-value" id="stat-issued">0</p>
+                                    <span class="stat-percent" id="pct-issued">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon-wrapper green"><i data-lucide="key"></i></div>
+                            <div class="stat-details">
+                                <h3>Keys Received</h3>
+                                <div class="stat-row">
+                                    <p class="stat-value" id="stat-received">0</p>
+                                    <span class="stat-percent" id="pct-received">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon-wrapper red"><i data-lucide="tractor"></i></div>
+                            <div class="stat-details">
+                                <h3>Demolished</h3>
+                                <div class="stat-row">
+                                    <p class="stat-value" id="stat-demolished">0</p>
+                                    <span class="stat-percent" id="pct-demolished">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-container glass-panel">
+                            <h3>Overview Status</h3>
+                            <canvas id="statusPieChart"></canvas>
+                        </div>
+                        <div class="chart-container glass-panel">
+                            <h3>Progress Tracking</h3>
+                            <canvas id="progressBarChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Entry View -->
+                <section id="entry-view" class="view">
+                    <div class="entry-card glass-panel">
+                        <div class="card-header">
+                            <h2>Update Hutment Status</h2>
+                            <p>Select a series and annexure number to update.</p>
+                        </div>
+                        
+                        <form id="status-form" class="status-form">
+                            <div class="form-group flex-row">
+                                <div class="form-col">
+                                    <label for="series-select">Series</label>
+                                    <select id="series-select" class="modern-select" required>
+                                        <option value="" disabled selected>Select Series...</option>
+                                        <option value="charmi">Charmi (1-211)</option>
+                                        <option value="surjan">Surjan (1-400)</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label for="annexure-select">Annexure Number</label>
+                                    <select id="annexure-select" class="modern-select" required>
+                                        <option value="" disabled selected>Select an Annexure...</option>
+                                        <!-- Options populated by JS -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="status-switches">
+                                <div class="switch-group">
+                                    <label>Cheque Issued</label>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="check-issued" class="toggle-input">
+                                        <label for="check-issued" class="toggle-label"></label>
+                                    </div>
+                                </div>
+                                <div class="switch-group">
+                                    <label>Key Received</label>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="key-received" class="toggle-input">
+                                        <label for="key-received" class="toggle-label"></label>
+                                    </div>
+                                </div>
+                                <div class="switch-group">
+                                    <label>Demolished</label>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="demolished-status" class="toggle-input">
+                                        <label for="demolished-status" class="toggle-label"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" id="save-status-btn" class="primary-btn">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="list-card glass-panel mt-6">
+                        <div class="card-header">
+                            <h2>Recent Updates</h2>
+                        </div>
+                        <div class="table-container">
+                            <table class="modern-table" id="updates-table">
+                                <thead>
+                                    <tr>
+                                        <th>Annexure No.</th>
+                                        <th>Cheque Issued</th>
+                                        <th>Key Received</th>
+                                        <th>Demolished</th>
+                                        <th>Final State</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Map Report View -->
+                <section id="map-view" class="view">
+                     <div class="map-controls glass-panel">
+                        <h2>Hutment Grid Report</h2>
+                        <div class="legend">
+                            <div class="legend-item"><span class="color-box white"></span> All Pending</div>
+                            <div class="legend-item"><span class="color-box blue"></span> Cheque Issued</div>
+                            <div class="legend-item"><span class="color-box green"></span> Key Received</div>
+                            <div class="legend-item"><span class="color-box red"></span> Demolished</div>
+                        </div>
+                        <div class="map-actions">
+                             <button id="export-report-btn" class="primary-btn"><i data-lucide="download"></i> Export Report Page</button>
+                        </div>
+                    </div>
+
+                    <div class="map-wrapper glass-panel mt-6" id="map-container">
+                         <svg id="map-svg-overlay" class="custom-grid-map" preserveAspectRatio="xMidYMid meet"></svg>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Main Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
